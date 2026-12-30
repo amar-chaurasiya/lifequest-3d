@@ -1,0 +1,19 @@
+{
+  "name": "LifeQuest 3D",
+  "short_name": "LifeQuest",
+  "description": "Hindi habit quests, focus timer, and healthy activity challenges.",
+  "lang": "hi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10142d",
+  "theme_color": "#10142d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

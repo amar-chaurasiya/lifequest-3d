@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10142d">
+  <meta name="description" content="LifeQuest 3D: Hindi habit quests, focus timer, and healthy activity challenges.">
+  <title>LifeQuest 3D</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10142d;
+      --surface: #1b2045;
+      --surface-2: #252b58;
+      --line: #ffffff20;
+      --text: #f3f5ff;
+      --muted: #b7c0e0;
+      --accent: #48e5ed;
+      --accent-2: #b37bff;
+      --good: #67e8a5;
+      --danger: #ff7588;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    body[data-theme="gold"] { --bg:#201707; --surface:#38280d; --surface-2:#513910; --accent:#ffd45a; --accent-2:#ff9d2e; }
+    body[data-theme="zen"] { --bg:#071c14; --surface:#103425; --surface-2:#194c35; --accent:#4dffb0; --accent-2:#a5f36c; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; padding:env(safe-area-inset-top) 0 calc(82px + env(safe-area-inset-bottom)); color:var(--text); background:radial-gradient(ellipse at top,#292256,var(--bg) 60%) fixed; }
+    main { width:min(100%,480px); margin:auto; padding:14px 16px 24px; }
+    h1 { margin:4px 0 16px; font-size:30px; letter-spacing:.2px; background:linear-gradient(90deg,var(--accent),var(--accent-2),#f472b6); color:transparent; background-clip:text; }
+    h2 { margin:0 0 12px; font-size:18px; }
+    p { line-height:1.5; }
+    .card { margin:0 0 14px; padding:16px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(145deg,var(--surface-2),var(--surface)); box-shadow:0 10px 24px #0005; }
+    .profile { display:flex; gap:14px; align-items:center; text-align:left; }
+    .pet { width:82px; height:82px; display:grid; place-items:center; flex:none; border-radius:20px; font-size:52px; background:linear-gradient(145deg,#38bdf855,#a855f755); }
+    .profile-info { min-width:0; flex:1; }
+    .profile-info h2 { margin:0 0 8px; }
+    .track { height:10px; overflow:hidden; border-radius:99px; background:#090c20; }
+    .fill { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition:width .25s; }
+    .statline { margin:6px 0 0; color:var(--muted); font-size:12px; }
+    .pills { display:flex; justify-content:space-between; gap:8px; margin-top:12px; font-size:13px; font-weight:700; }
+    .hero { display:flex; gap:10px; }
+    button,input,select { font:inherit; }
+    button { min-height:42px; padding:10px 14px; border:0; border-radius:13px; color:#07101f; background:linear-gradient(110deg,var(--accent),#78b8ff,var(--accent-2)); font-weight:750; cursor:pointer; }
+    button:active { transform:scale(.97); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .hero button:first-child { flex:1; font-size:15px; }
+    .hero button:last-child { width:76px; padding:6px; font-size:12px; }
+    input,select { width:100%; margin:5px 0; padding:11px 12px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:#090c20aa; }
+    option { color:#fff; background:#171a38; }
+    .row { display:flex; align-items:center; gap:10px; margin:9px 0; padding:10px; text-align:left; border:1px solid var(--line); border-radius:15px; background:#ffffff0a; }
+    .row-main { flex:1; min-width:0; overflow-wrap:anywhere; }
+    .row-main strong { display:block; font-size:14px; }
+    .sub { margin-top:4px; color:var(--muted); font-size:12px; }
+    .small { min-height:34px; padding:5px 10px; font-size:13px; }
+    .delete { color:#ffb4bf; background:#ffffff13; }
+    .muted { color:var(--muted); font-size:13px; }
+    .split { display:flex; gap:8px; }
+    .split > * { flex:1; min-width:0; }
+    nav { position:fixed; z-index:5; bottom:0; left:0; right:0; display:flex; justify-content:center; padding:7px 8px calc(7px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#10142dee; backdrop-filter:blur(14px); }
+    nav button { flex:1; max-width:100px; min-height:48px; padding:5px 2px; color:var(--muted); background:none; font-size:12px; }
+    nav button.on { color:var(--accent); background:#ffffff0a; }
+    [hidden] { display:none !important; }
+    #clock { margin:8px; font-size:46px; font-weight:850; font-variant-numeric:tabular-nums; }
+    .center { text-align:center; }
+    #orb { width:100px; height:100px; margin:22px auto; border-radius:50%; background:var(--accent); box-shadow:0 0 32px var(--accent); transition:transform 4s ease-in-out; }
+    #chart { height:100px; display:flex; align-items:end; gap:6px; margin-top:12px; }
+    #chart i { flex:1; min-height:4px; border-radius:7px 7px 0 0; background:linear-gradient(var(--accent),var(--accent-2)); }
+    #sheet { position:fixed; z-index:10; inset:0; display:none; align-items:end; background:#000a; }
+    #sheet.open { display:flex; }
+    #panel { width:min(100%,480px); max-height:80vh; overflow:auto; margin:auto auto 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; border-top:2px solid var(--accent); background:var(--surface); }
+    #notice { min-height:22px; color:var(--accent); font-size:13px; }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>LifeQuest 3D</h1>
+  <section data-page="home">
+    <button id="install" style="width:100%;margin:0 0 12px" hidden>📲 Home Screen पर Install करें</button>
+    <div class="card">
+      <div class="profile">
+        <div class="pet" id="pet" aria-label="आपका pet">🥚</div>
+        <div class="profile-info">
+          <h2 id="level">Lv. 1 Adventurer</h2>
+          <div class="track"><div class="fill" id="xpfill"></div></div>
+          <p class="statline" id="xptext">0 / 100 XP</p>
+        </div>
+      </div>
+      <div class="pills"><span id="streak">🔥 0 दिन streak</span><span id="gold">🪙 0 Gold</span></div>
+      <p class="muted" id="buff"></p>
+    </div>
+    <div class="hero">
+      <button id="start-focus">▶ 25 मिनट Focus</button>
+      <button id="spin" aria-label="Daily spin">🎡 Spin</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>⚔️ आज के Quests</h2>
+      <div id="home-quests"></div>
+      <button id="go-quests" class="small">सभी quests देखें</button>
+    </div>
+    <div class="card">
+      <h2>🎯 छोटा Wellness Challenge</h2>
+      <div class="center"><div id="activity-icon" style="font-size:42px">🌿</div><strong id="activity-name">नया challenge लें</strong><p id="activity-how" class="muted">एक छोटा, आरामदायक break चुनें।</p><p id="activity-time"></p><button id="new-activity">Challenge चुनें</button> <button id="do-activity" disabled>शुरू करें</button></div>
+    </div>
+    <div class="card"><h2>👹 Weekly Boss</h2><div class="track"><div class="fill" id="bossfill" style="background:linear-gradient(90deg,#ff4b5c,#ff9d2e)"></div></div><p class="muted" id="boss-text"></p></div>
+    <div class="card"><h2>🎁 Daily Mystery Box</h2><p class="muted" id="box-msg">हर दिन free gold जीतें।</p><button id="box">Box खोलें</button></div>
+  </section>
+
+  <section data-page="quests" hidden>
+    <div class="card">
+      <h2>🗒️ Daily Quests</h2>
+      <input id="quest-name" maxlength="60" placeholder="नई habit या quest लिखें">
+      <div class="split"><select id="quest-xp" aria-label="Quest कठिनाई"><option value="10">Easy (+10 XP)</option><option value="20">Medium (+20 XP)</option><option value="35">Hard (+35 XP)</option></select><select id="quest-cat" aria-label="Quest category"><option>📚 Study</option><option>💪 Fitness</option><option>⚡ Routine</option><option>🧘 Relax</option></select></div>
+      <button id="add-quest" style="width:100%">+ Quest जोड़ें</button>
+      <div id="quests"></div>
+    </div>
+    <div class="card"><h2>📅 Exam Tracker</h2><p id="exam-status" class="muted"></p><input id="exam-name" maxlength="30" placeholder="Exam का नाम"><input id="exam-date" type="date"><button id="save-exam">Save Exam</button></div>
+    <div class="card"><h2>💪 Workout Log</h2><input id="workout-name" maxlength="40" placeholder="कौन सा workout किया?"><input id="workout-min" type="number" min="1" max="1440" placeholder="Minutes"><button id="add-workout">Workout जोड़ें</button><div id="workouts"></div></div>
+  </section>
+
+  <section data-page="focus" hidden>
+    <div class="card center">
+      <h2>⏱️ Focus Timer</h2><div id="clock">25:00</div>
+      <div><button class="small" data-min="10">10 min</button> <button class="small" data-min="25">25 min</button> <button class="small" data-min="50">50 min</button></div>
+      <button id="timer-toggle" style="width:80%;margin-top:12px">शुरू करें</button>
+      <p class="muted">एक focus session पूरा होने पर XP और Gold मिलेंगे।</p><div id="focus-log"></div>
+    </div>
+    <div class="card center"><h2>🌬️ 1 मिनट Breathing</h2><div id="orb"></div><p id="breath-text">आराम से साँस लें</p><button id="breath-start">शुरू करें</button></div>
+    <div class="card center"><h2>🫧 Zen Tap</h2><p class="muted">धीरे साँस लें और bubbles फोड़ें। पूरा board साफ़ करने पर 5 Gold (दिन में 5 बार तक)।</p><div id="bubbles" class="split" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div></div>
+    <div class="card"><h2>🩺 Health Check</h2><p class="muted">अपनी नापी हुई या lab report की value डालें। यह diagnosis नहीं है।</p>
+      <select id="health-type"><option value="bmi">BMI (वज़न और लंबाई)</option><option value="hb">Hemoglobin (g/dL)</option><option value="sugar">Fasting sugar (mg/dL)</option><option value="wbc">WBC count (per µL)</option><option value="plt">Platelets (per µL)</option><option value="chol">Total cholesterol (mg/dL)</option><option value="bp">Blood pressure (ऊपर / नीचे)</option><option value="pulse">Resting pulse (प्रति मिनट)</option></select>
+      <select id="sex" hidden><option value="m">पुरुष</option><option value="f">महिला (गर्भवती नहीं)</option></select>
+      <input id="health-a" type="number" min="0" step="any"><input id="health-b" type="number" min="0" step="any" hidden>
+      <button id="check-health">Check करें</button><p id="health-result" aria-live="polite"></p>
+      <p class="muted">ये 18+ की आम ranges हैं। अपनी report की range को प्राथमिकता दें और doctor से सलाह लें।</p>
+    </div>
+  </section>
+
+  <section data-page="store" hidden>
+    <div class="card"><h2>🛍️ Reward Store</h2><div id="rewards"></div><div class="split"><input id="reward-name" maxlength="40" placeholder="अपना reward"><input id="reward-cost" type="number" min="1" placeholder="Gold कीमत"></div><button id="add-reward">+ Reward जोड़ें</button></div>
+    <div class="card"><h2>🎨 Themes</h2><div id="themes"></div></div>
+    <div class="card"><h2>📊 7 दिन का XP</h2><div id="chart"></div></div>
+    <div class="card"><h2>🏅 Badges</h2><div id="badges"></div></div>
+    <div class="card"><h2>💾 Backup & Settings</h2><button id="export">Export JSON</button><p class="muted">Restore करने के लिए backup file चुनें:</p><input id="import" type="file" accept=".json,application/json"><p id="backup-msg" aria-live="polite"></p><button id="privacy" class="small">Privacy Policy</button> <button id="reset" class="small">Reset Data</button></div>
+  </section>
+</main>
+<nav aria-label="मुख्य navigation">
+  <button class="on" data-go="home">🏠<br>Home</button><button data-go="quests">⚔️<br>Quests</button><button data-go="focus">⏱️<br>Focus</button><button data-go="store">🛍️<br>Store</button>
+</nav>
+<div id="sheet"><div id="panel" role="dialog" aria-modal="true"><div id="sheet-content"></div><button id="close-sheet" style="width:100%;margin-top:12px">बंद करें</button></div></div>
+<div id="notice" role="status" aria-live="polite" style="position:fixed;bottom:84px;left:0;right:0;text-align:center;pointer-events:none"></div>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const today = (offset = 0) => { const date = new Date(); date.setHours(12, 0, 0, 0); date.setDate(date.getDate() - offset); return date.toDateString(); };
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+  const defaults = () => ({
+    xp:0, gold:0, completed:0, sessions:0, studyMinutes:0, days:[], xpByDay:{}, mood:{},
+    theme:"neon", themes:["neon"], exam:null, workouts:[], log:[], spin:"", box:"",
+    quests:[
+      {name:"पानी पीना", xp:10, category:"🧘 Relax", done:""},
+      {name:"थोड़ा टहलना", xp:10, category:"💪 Fitness", done:""},
+      {name:"30 मिनट पढ़ाई", xp:20, category:"📚 Study", done:""}
+    ],
+    rewards:[{name:"30 min Gaming",cost:50},{name:"अपनी पसंद का break",cost:30}],
+    boss:{week:"",hp:300}, boards:{day:"",count:0}
+  });
+  let state = defaults();
+  try {
+    const saved = JSON.parse(localStorage.getItem("lifequest"));
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) state = {...state,...saved};
+  } catch { /* Invalid local data is replaced by defaults on the next save. */ }
+  state.quests = Array.isArray(state.quests) ? state.quests : defaults().quests;
+  state.rewards = Array.isArray(state.rewards) ? state.rewards : defaults().rewards;
+  state.days = Array.isArray(state.days) ? state.days : [];
+  state.workouts = Array.isArray(state.workouts) ? state.workouts : [];
+  state.log = Array.isArray(state.log) ? state.log : [];
+  state.themes = Array.isArray(state.themes) ? state.themes : ["neon"];
+  state.xpByDay = state.xpByDay && typeof state.xpByDay === "object" ? state.xpByDay : {};
+  let filter = "All", minutes = 25, finishAt = 0, timerId = 0, breathId = 0, activityId = 0, selectedActivity = null;
+  let installPrompt = null, noticeTimer = 0;
+
+  const activities = [
+    ["🚶","आराम से टहलें","कमरे में आराम से चलें।",60],
+    ["🙆","हल्की Stretch","हाथ ऊपर उठाकर शरीर को धीरे से खींचें।",30],
+    ["👀","आँखों का आराम","लगभग 20 फ़ुट दूर किसी चीज़ को देखें।",20],
+    ["🌬️","गहरी साँस","धीरे साँस लें और धीरे छोड़ें।",40],
+    ["🪑","Chair squats","मज़बूत कुर्सी से आराम से उठें और बैठें।",30],
+    ["💧","पानी break","प्यास के अनुसार थोड़ा पानी पिएँ।",15],
+    ["🔄","कंधे घुमाएँ","कंधों को धीरे-धीरे आगे और पीछे घुमाएँ।",30]
+  ];
+  const notify = text => { $("notice").textContent = text; clearTimeout(noticeTimer); noticeTimer = setTimeout(() => $("notice").textContent = "", 2400); };
+  const weekKey = () => { const date = new Date(); date.setHours(12,0,0,0); date.setDate(date.getDate() - (date.getDay()+6)%7); return date.toDateString(); };
+  function boss() { if (!state.boss || state.boss.week !== weekKey()) state.boss = {week:weekKey(),hp:300}; return state.boss; }
+  function streak() { let count=0; for (let offset=0;state.days.includes(today(offset));offset++) count++; return count; }
+  function save() { try { localStorage.setItem("lifequest",JSON.stringify(state)); } catch (error) { notify("Progress save नहीं हो पाया। Browser storage check करें।"); console.error("Could not save LifeQuest progress",error); } render(); }
+  function addReward(xp,gold) {
+    const gain = state.boost === today() ? xp*2 : xp;
+    const weeklyBoss = boss();
+    weeklyBoss.hp = Math.max(0,weeklyBoss.hp-gain);
+    if (weeklyBoss.hp === 0 && !weeklyBoss.rewarded) { weeklyBoss.rewarded=true; state.gold += 100; notify("🏆 Boss हार गया! +100 Gold"); }
+    state.xp += gain; state.gold += gold; state.xpByDay[today()] = (state.xpByDay[today()]||0)+gain;
+    if (!state.days.includes(today())) state.days.push(today());
+    save();
+  }
+  const level = () => 1 + Math.floor(Math.max(0,Number(state.xp)||0)/100);
+  function questMarkup(quest,index,compact=false) {
+    const done = quest.done === today();
+    return `<div class="row"><div class="row-main"><strong>${escapeHtml(quest.name)}</strong><div class="sub">+${Number(quest.xp)||0} XP · +${Math.floor((Number(quest.xp)||0)/2)} 🪙 · ${escapeHtml(quest.category||"⚡ Routine")}</div></div><button class="small" data-quest="${index}" aria-label="Quest पूरा करें" ${done?"disabled":""}>${done?"✓":"पूरा"}</button>${compact?"":`<button class="small delete" data-delete="${index}" aria-label="Quest हटाएँ">✕</button>`}</div>`;
+  }
+  function render() {
+    const currentLevel=level(), currentXp=(Number(state.xp)||0)%100;
+    document.body.dataset.theme=state.theme||"neon";
+    $("level").textContent=`Lv. ${currentLevel} ${["Adventurer","Explorer","Warrior","Hero","Legend"][Math.min(4,Math.floor((currentLevel-1)/3))]}`;
+    $("xpfill").style.width=`${currentXp}%`; $("xptext").textContent=`${currentXp} / 100 XP`;
+    $("pet").textContent=currentLevel<2?"🥚":currentLevel<6?"🐉":"🐲";
+    $("streak").textContent=`🔥 ${streak()} दिन streak`; $("gold").textContent=`🪙 ${Number(state.gold)||0} Gold`;
+    $("buff").textContent=state.boost===today()?"⚡ आज 2x XP active!":"हर छोटी जीत आपको अगले level के करीब ले जाती है।";
+    $("home-quests").innerHTML=state.quests.map((quest,index)=>questMarkup(quest,index,true)).join("")||'<p class="muted">कोई quest नहीं है। Quests tab में जोड़ें।</p>';
+    $("quests").innerHTML=state.quests.map((quest,index)=>filter!=="All"&&quest.category!==filter?"":questMarkup(quest,index)).join("")||'<p class="muted">कोई quest नहीं है।</p>';
+    $("box").disabled=state.box===today(); $("box").textContent=state.box===today()?"कल फिर आइए":"Box खोलें";
+    $("box-msg").textContent=state.box===today()?"आज का box खुल चुका है।":"हर दिन free gold जीतें।";
+    const weeklyBoss=boss(); $("bossfill").style.width=`${weeklyBoss.hp/3}%`;
+    $("boss-text").textContent=weeklyBoss.hp?`Weekly Boss: Lazy Sloth · HP ${weeklyBoss.hp} / 300`:"🏆 इस हफ़्ते का boss हार चुका है";
+    $("exam-status").textContent=(state.exam?`${escapeHtml(state.exam.name)}: ${Math.ceil((new Date(state.exam.date+"T12:00:00")-new Date(today()))/86400000)} दिन बाकी · `:"")+`कुल Focus: ${Number(state.studyMinutes)||0} min`;
+    $("workouts").innerHTML=state.workouts.slice(-5).reverse().map(item=>`<p class="muted">💪 ${escapeHtml(item)}</p>`).join("");
+    $("focus-log").innerHTML=state.log.slice(-5).reverse().map(item=>`<p class="muted">✅ ${escapeHtml(item)}</p>`).join("");
+    $("rewards").innerHTML=state.rewards.map((reward,index)=>`<div class="row"><div class="row-main"><strong>🎁 ${escapeHtml(reward.name)}</strong></div><button class="small" data-reward="${index}" ${state.gold<Number(reward.cost)?"disabled":""}>🪙 ${Number(reward.cost)}</button></div>`).join("");
+    $("themes").innerHTML=[["neon","Cyber Neon"],["gold","Royal Gold"],["zen","Emerald Zen"]].map(([key,label])=>`<button class="small" data-theme="${key}" ${!state.themes.includes(key)&&state.gold<100?"disabled":""}>${label}${state.themes.includes(key)?"":" · 100 Gold"}</button>`).join(" ");
+    const bars=[6,5,4,3,2,1,0].map(offset=>Number(state.xpByDay[today(offset)])||0), max=Math.max(...bars,1);
+    $("chart").innerHTML=bars.map(value=>`<i style="height:${Math.max(4,value/max*100)}%" title="${value} XP"></i>`).join("");
+    $("badges").innerHTML=[["🎯 First Quest",state.completed>0],["🔥 3-Day Streak",streak()>=3],["📅 7-Day Hero",streak()>=7],["⏱️ Focus Master",state.sessions>=4],["⭐ Level 5 Adventurer",currentLevel>=5]].map(([label,earned])=>`<p class="muted">${earned?"🏅":"🔒"} ${label}</p>`).join("");
+  }
+  function showPage(page) {
+    document.querySelectorAll("[data-page]").forEach(section=>section.hidden=section.dataset.page!==page);
+    document.querySelectorAll("nav [data-go]").forEach(button=>button.classList.toggle("on",button.dataset.go===page));
+    window.scrollTo(0,0);
+  }
+  function openSheet(html) { $("sheet-content").innerHTML=html; $("sheet").classList.add("open"); $("close-sheet").focus(); }
+  function closeSheet() { $("sheet").classList.remove("open"); }
+  function clock(seconds) { $("clock").textContent=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`; }
+  function stopTimer() { clearInterval(timerId); timerId=0; finishAt=0; $("timer-toggle").textContent="शुरू करें"; clock(minutes*60); }
+  function startTimer() {
+    if (finishAt) { stopTimer(); return; }
+    finishAt=Date.now()+minutes*60000; $("timer-toggle").textContent="रोकें";
+    timerId=setInterval(()=>{const remaining=Math.max(0,Math.ceil((finishAt-Date.now())/1000));clock(remaining);if(!remaining){stopTimer();state.sessions++;state.studyMinutes+=minutes;state.log.push(`${minutes} मिनट · ${new Date().toLocaleTimeString("hi-IN",{hour:"2-digit",minute:"2-digit"})}`);addReward(minutes,minutes);notify("Focus पूरा! XP और Gold मिले 🎉");}},500);
+  }
+  function setupHealthForm() {
+    const type=$("health-type").value, usesPair=type==="bmi"||type==="bp";
+    $("health-a").placeholder=type==="bmi"?"वज़न (kg)":type==="bp"?"ऊपर वाला (systolic)":"Value";
+    $("health-b").placeholder=type==="bmi"?"लंबाई (cm)":"नीचे वाला (diastolic)";
+    $("health-b").hidden=!usesPair; $("sex").hidden=type!=="hb"; $("health-result").textContent="";
+  }
+  const range=(value,low,high)=>value<low?"आम range से कम":value>high?"आम range से ज़्यादा":"आम range में";
+  function checkHealth() {
+    const type=$("health-type").value, first=Number($("health-a").value), second=Number($("health-b").value);
+    if (!Number.isFinite(first)||first<=0||(!$("health-b").hidden&&(!Number.isFinite(second)||second<=0))) { $("health-result").textContent="सही positive value भरें।"; return; }
+    let result="",urgent=false;
+    if(type==="bmi"){const bmi=first/(second/100)**2;result=`BMI ${bmi.toFixed(1)}: `+(bmi<18.5?"कम वज़न":bmi<23?"सामान्य":bmi<25?"भारतीय मानक से थोड़ा ज़्यादा":"ज़्यादा");}
+    if(type==="hb"){const female=$("sex").value==="f";result=range(first,female?12:13,female?15:17);urgent=first<7;}
+    if(type==="sugar"){result=first<70?"Sugar कम है":first<100?"आम range में":first<126?"Prediabetes range":"Diabetes range, दोबारा test ज़रूरी";urgent=first<70||first>=300;}
+    if(type==="wbc")result=range(first,4000,11000);
+    if(type==="plt"){result=range(first,150000,450000);urgent=first<50000;}
+    if(type==="chol")result=first<200?"अच्छी range में":first<240?"Borderline":"ज़्यादा";
+    if(type==="bp"){result=first>=140||second>=90?"High BP (Stage 2)":first>=130||second>=80?"High BP (Stage 1)":first<90||second<60?"कम BP":first>=120?"थोड़ा बढ़ा हुआ":"आम range में";urgent=first>=180||second>=120||first<90||second<60;}
+    if(type==="pulse"){result=range(first,60,100);urgent=first<40||first>130;}
+    $("health-result").textContent=result+(urgent?"। ⚠️ डॉक्टर से जल्द सलाह लें।":"");
+  }
+  function resetBubbles() { $("bubbles").innerHTML=Array.from({length:16},(_,index)=>`<button class="bubble" data-bubble="${index}" aria-label="bubble" style="aspect-ratio:1;border-radius:50%;padding:0">🫧</button>`).join(""); }
+
+  document.addEventListener("click",event=>{
+    const button=event.target.closest("button"); if(!button)return;
+    if(button.dataset.go) showPage(button.dataset.go);
+    if(button.dataset.quest!==undefined){
+      const quest=state.quests[Number(button.dataset.quest)];
+      if(quest&&quest.done!==today()){quest.done=today();state.completed++;addReward(Number(quest.xp)||0,Math.floor((Number(quest.xp)||0)/2));}
+    }
+    if(button.dataset.delete!==undefined){state.quests.splice(Number(button.dataset.delete),1);save();}
+    if(button.dataset.min){minutes=Number(button.dataset.min);stopTimer();}
+    if(button.dataset.reward!==undefined){const reward=state.rewards[Number(button.dataset.reward)];if(reward&&state.gold>=reward.cost){state.gold-=Number(reward.cost);save();notify("Reward redeem किया!");}}
+    if(button.dataset.theme){const theme=button.dataset.theme;if(!state.themes.includes(theme)){if(state.gold<100)return;state.gold-=100;state.themes.push(theme);}state.theme=theme;save();}
+    if(button.dataset.bubble!==undefined&&!button.disabled){button.disabled=true;button.textContent="";const remaining=$$(".bubble:not(:disabled)");if(!remaining.length){if(state.boards.day!==today())state.boards={day:today(),count:0};if(state.boards.count<5){state.boards.count++;state.gold+=5;save();notify("+5 Gold");}setTimeout(resetBubbles,500);}}
+  });
+  function $$(selector){return [...document.querySelectorAll(selector)];}
+  document.querySelectorAll("nav [data-go]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.go)));
+  $("go-quests").onclick=()=>showPage("quests");
+  $("start-focus").onclick=()=>{showPage("focus");if(!finishAt){minutes=25;clock(1500);startTimer();}};
+  $("timer-toggle").onclick=startTimer;
+  $("add-quest").onclick=()=>{const name=$("quest-name").value.trim();if(!name)return;state.quests.push({name,xp:Number($("quest-xp").value),category:$("quest-cat").value,done:""});$("quest-name").value="";save();};
+  $("save-exam").onclick=()=>{const name=$("exam-name").value.trim(),date=$("exam-date").value;if(!name||!date){notify("Exam का नाम और तारीख भरें।");return;}state.exam={name,date};save();};
+  $("add-workout").onclick=()=>{const name=$("workout-name").value.trim(),duration=Math.round(Number($("workout-min").value));if(!name||!Number.isFinite(duration)||duration<1||duration>1440){notify("Workout और सही minutes भरें।");return;}state.workouts.push(`${name} — ${duration} min (${new Date().toLocaleDateString("hi-IN")})`);$("workout-name").value=$("workout-min").value="";save();};
+  $("add-reward").onclick=()=>{const name=$("reward-name").value.trim(),cost=Math.round(Number($("reward-cost").value));if(!name||!Number.isFinite(cost)||cost<1){notify("Reward और positive Gold कीमत भरें।");return;}state.rewards.push({name,cost});$("reward-name").value=$("reward-cost").value="";save();};
+  $("box").onclick=()=>{if(state.box===today())return;const amount=15+Math.floor(Math.random()*36);state.box=today();state.gold+=amount;save();notify(`🎉 ${amount} Gold मिले!`);};
+  $("spin").onclick=()=>{
+    if(state.spin===today()){notify("आज का spin इस्तेमाल हो चुका है।");return;}
+    const prizes=["20 Gold","50 Gold","आज 2x XP","एक Streak Freeze"],index=Math.floor(Math.random()*prizes.length);
+    state.spin=today();if(index===0)state.gold+=20;if(index===1)state.gold+=50;if(index===2)state.boost=today();if(index===3)state.freeze=(Number(state.freeze)||0)+1;
+    save();openSheet(`<div class="center"><h2>🎡 Daily Spin</h2><p>आज का prize: <strong>${prizes[index]}</strong></p><p class="muted">कल फिर spin कर सकते हैं।</p></div>`);
+  };
+  $("new-activity").onclick=()=>{clearInterval(activityId);let next;do{next=activities[Math.floor(Math.random()*activities.length)];}while(next===selectedActivity&&activities.length>1);selectedActivity=next;$("activity-icon").textContent=next[0];$("activity-name").textContent=next[1];$("activity-how").textContent=next[2];$("activity-time").textContent=`${next[3]} सेकंड`; $("do-activity").disabled=false;};
+  $("do-activity").onclick=()=>{if(!selectedActivity)return;let left=selectedActivity[3];$("do-activity").disabled=true;activityId=setInterval(()=>{left--; $("activity-time").textContent=`${left} सेकंड`;if(left<=0){clearInterval(activityId);$("activity-time").textContent="🎉 +10 XP · +10 Gold";addReward(10,10);notify("Challenge पूरा!");}},1000);};
+  $("health-type").onchange=setupHealthForm; $("check-health").onclick=checkHealth;
+  $("breath-start").onclick=()=>{clearInterval(breathId);let elapsed=0;const step=()=>{if(elapsed>=60){clearInterval(breathId);$("orb").style.transform="";$("breath-text").textContent="बहुत बढ़िया!";return;}const inhale=elapsed%8===0;$("orb").style.transform=inhale?"scale(1.3)":"scale(.8)";$("breath-text").textContent=inhale?"साँस अंदर लें...":"साँस छोड़ें...";elapsed+=4;};step();breathId=setInterval(step,4000);};
+  $("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"})),link=document.createElement("a");link.href=url;link.download="lifequest-backup.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  $("import").onchange=async event=>{const file=event.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.quests)||!Array.isArray(data.rewards)||!Array.isArray(data.days)||!Number.isFinite(data.xp)||!Number.isFinite(data.gold))throw new Error("Invalid backup");state={...defaults(),...data};save();$("backup-msg").textContent="✅ Restore हो गया।";}catch(error){$("backup-msg").textContent="❌ सही LifeQuest backup file चुनें।";console.error("Could not restore backup",error);}finally{event.target.value="";}};
+  $("privacy").onclick=()=>openSheet("<h2>Privacy Policy</h2><p>आपका progress इसी device के browser storage में save होता है। यह app personal data किसी server पर upload नहीं करता। Browser data clear करने पर progress हट सकता है; पहले backup export कर लें।</p>");
+  $("reset").onclick=()=>openSheet('<h2>सारा data मिटाएँ?</h2><p>यह वापस नहीं आएगा। चाहें तो पहले backup export करें।</p><button id="confirm-reset" style="background:#ff7588">हाँ, मिटाएँ</button>');
+  $("close-sheet").onclick=()=>{closeSheet();};
+  $("sheet").onclick=event=>{if(event.target===$("sheet"))closeSheet();};
+  $("sheet-content").addEventListener("click",event=>{if(event.target.id==="confirm-reset"){localStorage.removeItem("lifequest");location.reload();}});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeSheet();});
+  document.querySelectorAll("[data-min]").forEach(button=>button.addEventListener("click",()=>{minutes=Number(button.dataset.min);stopTimer();}));
+  addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;$("install").hidden=false;});
+  addEventListener("appinstalled",()=>{$("install").hidden=true;});
+  $("install").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else openSheet("<h2>Home Screen पर जोड़ें</h2><p><b>Android (Chrome):</b> ⋮ menu → Install app / Add to Home screen</p><p><b>iPhone (Safari):</b> Share → Add to Home Screen</p>");};
+  $("health-a").addEventListener("keydown",event=>{if(event.key==="Enter")checkHealth();});
+  resetBubbles(); setupHealthForm();
+  if(!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("install").hidden=false;
+  if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Service worker registration failed",error));
+  render();
+})();
+</script>
+</body>
+</html>
